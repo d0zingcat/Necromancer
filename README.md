@@ -5,7 +5,7 @@
 ## 使用
 
 1. 将解压出的 **Necromancer.app** 拖到“应用程序”，或直接打开。当前本地构建使用临时签名，面向 Apple Silicon Mac。
-2. 确认本机的 `codex login status` 显示已登录。在工作台添加一个已有提交的 Git 仓库。可设置项目自己的验证命令，例如 `npm test`。
+2. 确认本机的 `codex login status` 显示已登录。在工作台添加一个已有提交的 Git 仓库。如果刚运行 `git init`，请先创建首个提交再添加仓库，因为 Necromancer 会以该提交为起点创建独立工作区。可设置项目自己的验证命令，例如 `npm test`。
 3. 输入编码目标，查看计划和验证命令，再批准开工。任务详情可以直接联系执行 Agent。交付页展示 `necromancer/<目标 ID>`、Diff、审阅结论和测试记录。
 
 关闭窗口时，菜单栏里的 Necromancer 继续运行。使用菜单栏中的「退出 Necromancer」停止宿主。状态保存在 macOS 应用数据目录，待恢复的任务会保留开发现场。验证命令由你配置，在候选 worktree 内以你的本机账户运行。
