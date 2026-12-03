@@ -12,6 +12,7 @@ test("Codex App Server stdio routes tools, approvals, steering and completed tur
   try {
     let startCount = 0;
     let output = "";
+    const activity: string[] = [];
     const run = await driver.run({
       cwd: process.cwd(), mode: "workspace-write", prompt: "Run the fixture",
       onStarted(threadId, turnId) {
@@ -27,6 +28,7 @@ test("Codex App Server stdio routes tools, approvals, steering and completed tur
       },
       onEvent(event) {
         if (event.type === "output") output += event.text;
+        if (event.type === "activity") activity.push(event.text);
         if (event.approval) {
           assert.equal(event.approval.summary, "git status");
           void driver.approval(event.approval.id, true);
@@ -36,6 +38,7 @@ test("Codex App Server stdio routes tools, approvals, steering and completed tur
     });
     assert.equal(startCount, 1);
     assert.equal(output, "Working");
+    assert.deepEqual(activity, ["运行命令", "团队协作"]);
     assert.equal(run.status, "completed");
     assert.equal(run.text, "Delivered final answer");
     assert.equal((await driver.reconcile(run.threadId, run.turnId))?.text, "Persisted answer");

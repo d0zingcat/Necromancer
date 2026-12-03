@@ -163,6 +163,11 @@ pre, code, kbd { font-family: var(--mono); }
 .approval-card .display-text { font-size: 13px; }
 .progress-note { display: flex; align-items: center; gap: 8px; padding: 9px 0 14px; color: var(--muted); }
 .progress-note svg { color: var(--accent-text); }
+.planning-progress { align-items: flex-start; }
+.planning-progress > svg { flex: none; margin-top: 2px; }
+.planning-progress-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 10px; }
+.planning-progress-elapsed { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.planning-progress-activity { margin-top: 3px; }
 
 .field { display: grid; gap: 6px; min-width: 0; }
 .field > label { font-size: 12px; color: var(--muted); font-weight: 620; }

@@ -486,6 +486,11 @@ export class Orchestrator {
             this.store.addApproval({ id: randomUUID(), goalId, taskId, summary, requestId, callId: call.id, createdAt: now() });
             if (active.task) this.store.saveTask({ ...active.task, runtime: 'waiting' });
           });
+        } else if (event.type === 'activity' && !active.task && active.call.phase === 'planning') {
+          const latestActivity = { text: event.text, at: now() };
+          this.change('plan.activity', goalId, () => this.saveGoal({
+            ...active.goal, call: { ...active.call, latestActivity },
+          }));
         } else if (event.type === 'output' && event.text && active.task?.role === 'worker') {
           streamed = (streamed + event.text).slice(-8_000);
           if (streamed.length >= 700 || Date.now() - lastFlush >= 500) {
@@ -555,7 +560,7 @@ export class Orchestrator {
   private async plan(goalId: string, signal: AbortSignal): Promise<void> {
     const starting = this.goal(goalId);
     if (starting.status !== 'planning' || starting.call || signal.aborted) return;
-    const call: Call = { id: randomUUID(), phase: 'planning' };
+    const call: Call = { id: randomUUID(), phase: 'planning', startedAt: now() };
     try {
       const project = this.project(starting.projectId);
       const base = await readHead(project.path);

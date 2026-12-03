@@ -166,6 +166,48 @@ test('adding a committed repository accepts a detached HEAD', async t => {
   assert.equal(git(path, 'rev-parse', 'HEAD'), commit);
 });
 
+test('planning snapshots show the lead starting and its latest activity until a plan is proposed', async t => {
+  class PlanningDriver extends Driver {
+    override run(request: AgentRunRequest): Promise<AgentRunResult> {
+      return super.run({
+        ...request,
+        onStarted(threadId, turnId) {
+          request.onStarted?.(threadId, turnId);
+          request.onEvent?.({ type: 'activity', text: '运行命令' });
+          request.onEvent?.({ type: 'activity', text: '团队协作' });
+        },
+      });
+    }
+  }
+
+  const { path, orchestrator } = await fixture(t, new PlanningDriver());
+  const project = await orchestrator.command({ type: 'project.add', path }) as Project;
+  const updates: Array<{ kind: string; goal: Goal }> = [];
+  const unsubscribe = orchestrator.subscribe(event => {
+    if (!['plan.started', 'agent.started', 'plan.activity', 'plan.proposed'].includes(event.kind)) return;
+    const goal = orchestrator.snapshot().goals.find(item => item.id === event.goalId);
+    if (goal) updates.push({ kind: event.kind, goal });
+  });
+  t.after(unsubscribe);
+
+  await orchestrator.command({ type: 'goal.create', projectId: project.id, prompt: 'Implement the goal' });
+  await eventually(() => updates.some(update => update.kind === 'plan.proposed') ? true : undefined);
+
+  assert.deepEqual(updates.map(update => update.kind), ['plan.started', 'agent.started', 'plan.activity', 'plan.activity', 'plan.proposed']);
+  const [preparing, started, command, collaboration, proposed] = updates.map(update => update.goal);
+  const startedAt = preparing.planning?.startedAt;
+  assert.ok(startedAt && Number.isFinite(Date.parse(startedAt)));
+  assert.equal(preparing.planning?.leadStarted, false);
+  assert.equal(started.planning?.leadStarted, true);
+  assert.equal(started.planning?.latestActivity, undefined);
+  assert.equal(command.planning?.latestActivity?.text, '运行命令');
+  assert.equal(collaboration.planning?.latestActivity?.text, '团队协作');
+  assert.equal(collaboration.planning?.startedAt, startedAt);
+  assert.ok(Date.parse(collaboration.planning?.latestActivity?.at ?? '') >= Date.parse(startedAt));
+  assert.equal(proposed.status, 'awaiting_approval');
+  assert.equal(proposed.planning, undefined);
+});
+
 test('approval pins a plan, workers respect the DAG, and Git only advances the tested candidate', async t => {
   const { path, orchestrator, driver } = await fixture(t);
   const originalHead = git(path, 'rev-parse', 'HEAD');

@@ -28,12 +28,18 @@ export interface PlanRevision {
   createdAt: string;
 }
 
+export interface PlanningActivity {
+  text: string;
+  at: string;
+}
+
 export interface Goal {
   id: string;
   projectId: string;
   title: string;
   prompt: string;
   status: GoalStatus;
+  planning?: { startedAt: string; leadStarted: boolean; latestActivity?: PlanningActivity };
   plan?: PlanRevision;
   approvedVersion?: number;
   branch?: string;

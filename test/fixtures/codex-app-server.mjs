@@ -45,6 +45,9 @@ input.on("line", (line) => {
       assert.deepEqual(params.sandboxPolicy.writableRoots, [process.cwd()]);
       reply(id, { turn: { id: "turn-1", status: "inProgress" } });
       send({ method: "turn/started", params: { threadId: "thread-1", turn: { id: "turn-1" } } });
+      for (const type of ["commandExecution", "collabAgentToolCall"]) {
+        send({ method: "item/started", params: { threadId: "thread-1", turnId: "turn-1", item: { type } } });
+      }
       send({ method: "item/agentMessage/delta", params: { threadId: "thread-1", turnId: "turn-1", delta: "Working" } });
       send({ id: "tool", method: "item/tool/call", params: { threadId: "thread-1", turnId: "turn-1", callId: "call-1", tool: "send_message", arguments: { to: "lead", text: "handoff" } } });
       send({ id: "approval", method: "item/commandExecution/requestApproval", params: { threadId: "thread-1", turnId: "turn-1", command: "git status" } });

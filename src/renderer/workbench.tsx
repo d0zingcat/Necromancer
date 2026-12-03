@@ -288,6 +288,36 @@ function Plan({ plan, awaiting, busy, execute, goalId }: { plan: PlanRevision; a
   );
 }
 
+const planningActivityTime = new Intl.DateTimeFormat('zh-CN', {
+  hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
+});
+
+function PlanningProgress({ planning, updatedAt }: Pick<Goal, 'planning' | 'updatedAt'>) {
+  const [currentTime, setCurrentTime] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => setCurrentTime(Date.now()), 1_000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const elapsed = Math.max(0, Math.floor((currentTime - Date.parse(planning?.startedAt ?? updatedAt)) / 1_000));
+  const minutes = Math.floor(elapsed / 60);
+  const duration = minutes ? `${minutes} 分 ${elapsed % 60} 秒` : `${elapsed} 秒`;
+  const activity = planning?.latestActivity;
+
+  return (
+    <div className="progress-note planning-progress">
+      <Icon name="spark" />
+      <div>
+        <div className="planning-progress-heading">
+          <span role="status">{planning?.leadStarted ? 'Lead 正在拟定计划' : '正在准备规划环境'}</span>
+          {Number.isFinite(elapsed) && <span className="row-subtitle planning-progress-elapsed" role="timer">已用时 {duration}</span>}
+        </div>
+        {activity && <p className="row-subtitle planning-progress-activity">最近活动 · {activity.text} · <time dateTime={activity.at}>{planningActivityTime.format(new Date(activity.at))}</time></p>}
+      </div>
+    </div>
+  );
+}
+
 export function GoalView({ goal, snapshot, busy, execute, openTask, selectedTaskId, readDelivery, openExternal }: {
   goal: Goal;
   snapshot: AppSnapshot;
@@ -344,7 +374,7 @@ export function GoalView({ goal, snapshot, busy, execute, openTask, selectedTask
               </div>
             ))}</details>}
           </section>
-          {isPlanning && <div className="progress-note" role="status"><Icon name="spark" />Lead 正在拟定计划。</div>}
+          {isPlanning && <PlanningProgress planning={goal.planning} updatedAt={goal.updatedAt} />}
           {goal.plan && (
             awaiting || showPlan ? <Plan key={goal.plan.version} plan={goal.plan} awaiting={awaiting} busy={busy} execute={execute} goalId={goal.id} /> :
               <button className="button button-secondary" type="button" onClick={() => setShowPlan(true)}><Icon name="file" />查看第 {goal.plan.version} 版计划</button>

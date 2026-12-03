@@ -1,12 +1,14 @@
 import type { DatabaseSync, SQLInputValue } from 'node:sqlite';
 import type {
-  AppSnapshot, Approval, DeliveryDetails, Goal, HostEvent, Message, PlanRevision, Project, Task, VerificationResult,
+  AppSnapshot, Approval, DeliveryDetails, Goal, HostEvent, Message, PlanningActivity, PlanRevision, Project, Task, VerificationResult,
 } from '../shared/contracts.js';
 import type { IntegrationProposal } from './git.js';
 
 export interface Call {
   id: string;
   phase: 'planning' | 'worker' | 'reviewer';
+  startedAt?: string;
+  latestActivity?: PlanningActivity;
   threadId?: string;
   turnId?: string;
 }
@@ -49,6 +51,16 @@ function json(value: unknown): string {
 
 function publicGoal(goal: StoredGoal): Goal {
   const { sourceContext, planningFeedback, planningBase, planningVerification, call, leadThreadId, delivery, verification, ...value } = goal;
+  if (value.status === 'planning' && call?.phase === 'planning') {
+    return {
+      ...value,
+      planning: {
+        startedAt: call.startedAt ?? value.updatedAt,
+        leadStarted: Boolean(call.turnId),
+        latestActivity: call.latestActivity,
+      },
+    };
+  }
   return value;
 }
 

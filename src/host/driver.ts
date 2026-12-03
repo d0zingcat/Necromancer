@@ -390,7 +390,7 @@ export class CodexDriver implements AgentDriver {
     } else if (method === "item/started") {
       const item = record(params.item);
       const labels: Record<string, string> = {
-        commandExecution: "运行命令", fileChange: "编辑文件", dynamicToolCall: "团队协作",
+        commandExecution: "运行命令", fileChange: "编辑文件", dynamicToolCall: "团队协作", collabAgentToolCall: "团队协作",
       };
       const label = labels[string(item.type)];
       if (label) active.request.onEvent?.({ type: "activity", text: label });
