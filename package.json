@@ -1,0 +1,36 @@
+{
+  "name": "necromancer",
+  "productName": "Necromancer",
+  "version": "0.1.2",
+  "private": true,
+  "type": "module",
+  "description": "A local macOS workbench for Codex teams",
+  "main": "dist/main/main.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.host.json && vite build",
+    "typecheck": "tsc -p tsconfig.host.json --noEmit && tsc -p tsconfig.renderer.json",
+    "dev": "npm run build && electron .",
+    "start": "electron .",
+    "dev:renderer": "vite --host 127.0.0.1",
+    "test": "node --import tsx --test test/*.test.ts",
+    "package:mac": "npm run build && node scripts/package-mac.mjs"
+  },
+  "engines": {
+    "node": ">=22.16"
+  },
+  "dependencies": {
+    "lucide-react": "^0.577.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.1.0",
+    "electron": "^41.0.0",
+    "tsx": "^4.21.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.0"
+  }
+}
